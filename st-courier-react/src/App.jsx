@@ -13,6 +13,11 @@ const mapSrc =
 function App() {
   const [lang, setLang] = useState("both");
   const [formNote, setFormNote] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [adminItems, setAdminItems] = useState([]);
+  const [adminLoading, setAdminLoading] = useState(false);
+  const [adminError, setAdminError] = useState("");
+  const apiBase = import.meta.env.VITE_API_URL || "http://localhost:4000";
 
   useEffect(() => {
     const saved = localStorage.getItem("st_lang");
@@ -29,10 +34,74 @@ function App() {
     localStorage.setItem("st_lang", lang);
   }, [lang]);
 
-  const handleSubmit = (event) => {
+  const normalizePhone = (value) => String(value || "").replace(/[^\d+]/g, "");
+  const isValidPhone = (value) => /^\+?\d{10,15}$/.test(normalizePhone(value));
+
+  const handleSubmit = async (event) => {
     event.preventDefault();
-    setFormNote("Thanks! We will contact you shortly for pickup details.");
-    event.currentTarget.reset();
+    if (isSubmitting) return;
+
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+    const payload = {
+      name: formData.get("name"),
+      phone: formData.get("phone"),
+      address: formData.get("address"),
+      message: formData.get("message")
+    };
+
+    if (!payload.name || !payload.phone || !payload.address) {
+      setFormNote("Please fill in name, phone, and pickup address.");
+      return;
+    }
+
+    if (!isValidPhone(payload.phone)) {
+      setFormNote("Please enter a valid phone number.");
+      return;
+    }
+
+    setIsSubmitting(true);
+    setFormNote("");
+
+    try {
+      const response = await fetch(`${apiBase}/api/pickups`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        const message = data?.error || "Request failed";
+        throw new Error(message);
+      }
+
+      setFormNote("Thanks! We will contact you shortly for pickup details.");
+      form.reset();
+    } catch (error) {
+      setFormNote(error.message || "Sorry, we could not save your request. Please call us.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const loadAdmin = async () => {
+    if (adminLoading) return;
+    setAdminLoading(true);
+    setAdminError("");
+
+    try {
+      const response = await fetch(`${apiBase}/api/pickups?limit=50`);
+      if (!response.ok) {
+        throw new Error("Failed to load requests.");
+      }
+      const data = await response.json();
+      setAdminItems(Array.isArray(data.items) ? data.items : []);
+    } catch (error) {
+      setAdminError("Unable to load pickup requests.");
+    } finally {
+      setAdminLoading(false);
+    }
   };
 
   return (
@@ -56,6 +125,7 @@ function App() {
             <a href="#services">Services</a>
             <a href="#pickup">Pickup</a>
             <a href="#contact">Contact</a>
+            <a href="#admin">Admin</a>
           </nav>
           <div className="nav-actions">
             <div className="lang-toggle" role="group" aria-label="Language">
@@ -360,13 +430,51 @@ function App() {
                     placeholder="Parcel details or preferred time"
                   ></textarea>
                 </label>
-                <button className="btn btn-primary" type="submit">
-                  Submit Request
+                <button className="btn btn-primary" type="submit" disabled={isSubmitting}>
+                  {isSubmitting ? "Submitting..." : "Submit Request"}
                 </button>
                 <p className="form-note" aria-live="polite">
                   {formNote}
                 </p>
               </form>
+            </div>
+          </div>
+        </section>
+        <section className="section admin" id="admin">
+          <div className="container">
+            <h2>Admin — Pickup Requests</h2>
+            <p className="muted">
+              Latest 50 requests (local use). Click refresh to load.
+            </p>
+            <div className="admin-actions">
+              <button className="btn btn-outline" type="button" onClick={loadAdmin} disabled={adminLoading}>
+                {adminLoading ? "Loading..." : "Refresh Requests"}
+              </button>
+              {adminError ? <span className="admin-error">{adminError}</span> : null}
+            </div>
+            <div className="admin-table">
+              <div className="admin-row admin-header">
+                <div>Date</div>
+                <div>Name</div>
+                <div>Phone</div>
+                <div>Address</div>
+                <div>Message</div>
+              </div>
+              {adminItems.length === 0 ? (
+                <div className="admin-row admin-empty">
+                  <div>No requests loaded.</div>
+                </div>
+              ) : (
+                adminItems.map((item) => (
+                  <div className="admin-row" key={item.id}>
+                    <div>{new Date(item.created_at).toLocaleString()}</div>
+                    <div>{item.name}</div>
+                    <div>{item.phone}</div>
+                    <div>{item.address}</div>
+                    <div>{item.message || "-"}</div>
+                  </div>
+                ))
+              )}
             </div>
           </div>
         </section>

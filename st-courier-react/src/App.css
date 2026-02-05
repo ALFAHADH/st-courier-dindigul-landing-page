@@ -105,6 +105,13 @@
   box-shadow: var(--shadow);
 }
 
+.btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
 .btn-primary {
   background: var(--red);
   color: #fff;
@@ -383,6 +390,51 @@
   font-size: 13px;
 }
 
+.admin-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.admin-error {
+  color: var(--red);
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.admin-table {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: #fff;
+}
+
+.admin-row {
+  display: grid;
+  grid-template-columns: 160px 160px 140px 1fr 1fr;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+  color: #2A3A52;
+}
+
+.admin-row:last-child {
+  border-bottom: none;
+}
+
+.admin-header {
+  background: #F1F4FA;
+  font-weight: 600;
+  color: var(--blue-dark);
+}
+
+.admin-empty {
+  grid-template-columns: 1fr;
+  color: var(--muted);
+}
+
 .footer {
   background: var(--blue-dark);
   color: #fff;
@@ -444,6 +496,14 @@
   .trust-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  .admin-row {
+    grid-template-columns: 140px 140px 120px 1fr;
+  }
+
+  .admin-row > div:last-child {
+    display: none;
+  }
 }
 
 @media (max-width: 768px) {
@@ -474,5 +534,13 @@
   .whatsapp-float {
     right: 12px;
     bottom: 12px;
+  }
+
+  .admin-row {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-header {
+    display: none;
   }
 }
