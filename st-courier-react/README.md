@@ -1,16 +1,58 @@
-# React + Vite
+﻿# ST Courier – Dindigul Branch
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+This project includes a React frontend, Node/Express backend, and PostgreSQL database.
 
-Currently, two official plugins are available:
+## Project Structure
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- `frontend/` React (Vite) + Tailwind UI
+- `backend/` Express API + JWT auth
+- `database/` Postgres schema
 
-## React Compiler
+## Run with Docker
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```bash
+cd st-courier-react
+docker compose up --build
+```
 
-## Expanding the ESLint configuration
+The database schema is auto‑loaded on first startup via `database/schema.sql`.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Default Admin (set in docker-compose)
+
+- Username: `admin`
+- Password: `admin123`
+
+Update these values in `docker-compose.yml` and `backend/.env.example` for production.
+
+## Local Development (without Docker)
+
+### Backend
+
+```bash
+cd backend
+npm install
+# copy backend/.env.example to backend/.env and update values
+npm run dev
+```
+
+### Frontend
+
+```bash
+cd frontend
+npm install
+# copy frontend/.env.example to frontend/.env if needed
+npm run dev
+```
+
+## API Endpoints
+
+- `POST /api/pickup-request` (public)
+- `POST /api/admin/login` (public)
+- `GET /api/pickup-requests` (auth)
+- `PUT /api/pickup-request/:id` (auth)
+- `DELETE /api/pickup-request/:id` (auth)
+
+## Notes
+
+- JWT auth is required for admin endpoints.
+- Update `JWT_SECRET` in production.
